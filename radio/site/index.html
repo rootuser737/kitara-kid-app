@@ -1,80 +1,117 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kitara Radio</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ideawood Radio</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b120c">
 <style>
-:root{--bg:#121212;--s1:#1b1b1b;--s2:#232323;--gold:#e8a33d;--teal:#2e7d6b;--cream:#f5f0e6;--dim:#a8a29a}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#1b4b4366,transparent),var(--bg);color:var(--cream);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
-main{max-width:560px;margin:0 auto;padding:24px 18px 60px}
-h1{margin:0;font-size:1.5rem;letter-spacing:.02em}.tag{color:var(--dim);margin:0 0 20px}
-.live{display:inline-flex;gap:8px;align-items:center;font-size:.75rem;font-weight:700;letter-spacing:.12em;color:var(--gold)}
-.dot{width:9px;height:9px;border-radius:50%;background:#555}.on .dot{background:#e5484d;box-shadow:0 0 10px #e5484d;animation:p 1.4s infinite}
-@keyframes p{50%{opacity:.35}}
-.card{background:var(--s1);border:1px solid #2c2c2c;border-radius:18px;padding:20px;margin-top:16px}
-.prog{font-size:1.25rem;font-weight:700;margin:6px 0 2px}.desc{color:var(--dim);margin:0}
-.now{margin-top:14px;font-size:1.05rem}.kind{color:var(--gold);font-size:.75rem;text-transform:uppercase;letter-spacing:.1em}
-.bar{height:5px;background:var(--s2);border-radius:5px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold)}
-.row{display:flex;gap:12px;align-items:center;margin-top:18px}
-button#play{flex:none;width:68px;height:68px;border-radius:50%;border:0;background:var(--gold);color:#121212;font-size:1.6rem;cursor:pointer}
-input[type=range]{flex:1;accent-color:var(--gold)}
-h2{font-size:.8rem;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin:0 0 10px}
-ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #2a2a2a}li:first-child{border:0}
-li.cur{color:var(--gold);font-weight:600}li span:last-child{color:var(--dim);white-space:nowrap}
-.msg{color:var(--dim);font-size:.9rem;margin-top:10px}a{color:var(--gold)}
-</style></head><body><main>
-<div class="live" id="live"><span class="dot"></span><span id="livetxt">OFF AIR</span></div>
-<h1 id="station">Kitara Radio</h1><p class="tag" id="tagline"></p>
-<div class="card">
-  <div class="kind" id="slotkind">On now</div>
-  <div class="prog" id="prog">—</div><p class="desc" id="desc"></p>
-  <div class="now" id="now">Press play to tune in.</div>
-  <div class="bar"><i id="bar"></i></div>
-  <div class="row"><button id="play" aria-label="Play">▶</button><input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div>
-  <div class="msg" id="msg"></div>
+:root{--amber:#ffb02e;--amber2:#c9731c;--ink:#120d09;--cream:#f3e7d3;--dim:#a8957c;--red:#ff4b3e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--cream);font:15px/1.45 system-ui,sans-serif;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),radial-gradient(800px 500px at 50% -10%,#4a2b14,transparent),#150e09}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+.set{border-radius:26px;padding:12px;background:linear-gradient(145deg,#6a4426,#3b2314 60%,#2b190d);box-shadow:0 18px 40px #000a,inset 0 1px 0 #ffffff25}
+header.top{display:flex;align-items:center;gap:10px;padding:2px 6px 10px}
+.logo{width:40px;height:40px;border-radius:10px}.brand b{display:block;letter-spacing:.22em;font-size:.95rem}.brand small{color:#d9b98f;letter-spacing:.5em;font-size:.65rem}
+.leds{margin-left:auto;display:flex;gap:8px}.led{font-size:.62rem;font-weight:800;letter-spacing:.1em;padding:3px 7px;border-radius:5px;background:#00000066;color:#6b5a48;border:1px solid #0006}
+.led.on{color:var(--amber);text-shadow:0 0 8px var(--amber)}.led.red.on{color:var(--red);text-shadow:0 0 8px var(--red)}
+.face{background:linear-gradient(#1b140e,#0d0906);border-radius:18px;padding:14px;border:1px solid #000;box-shadow:inset 0 2px 14px #000}
+.lcd{background:linear-gradient(#26180b,#150d06);border-radius:12px;padding:12px 14px;border:1px solid #3d2812;box-shadow:inset 0 0 22px #000}
+.freq{display:flex;align-items:flex-end;gap:10px;color:var(--amber);text-shadow:0 0 14px #ff9a1f88;font-variant-numeric:tabular-nums}
+#freq{font:700 3.6rem/1 "Courier New",monospace;letter-spacing:.04em}.freq small{font-size:.72rem;letter-spacing:.14em;line-height:1.15;margin-bottom:8px;color:#e0912a}
+.rds{overflow:hidden;white-space:nowrap;margin-top:8px;color:var(--amber);font:600 .85rem "Courier New",monospace;letter-spacing:.06em;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.rds span{display:inline-block;padding-left:100%;animation:mq 16s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
+.dial{position:relative;margin-top:14px;height:64px;background:linear-gradient(#2a1d10,#17100a);border-radius:10px;border:1px solid #3d2812;overflow:hidden}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}.needle{position:absolute;top:4px;bottom:4px;width:3px;left:0;background:var(--red);box-shadow:0 0 10px var(--red);border-radius:2px;transition:left 2.4s cubic-bezier(.3,.7,.2,1)}
+.meter{display:flex;gap:4px;align-items:flex-end;height:22px;margin-top:12px}.meter i{flex:1;height:30%;background:#3a2a17;border-radius:2px;transition:height .25s,background .25s}.meter.on i{background:var(--amber)}
+.ctrl{display:flex;align-items:center;gap:16px;margin-top:14px}
+#play{width:74px;height:74px;border-radius:50%;border:0;cursor:pointer;color:#2a1604;font-size:1.7rem;background:radial-gradient(circle at 35% 30%,#ffd98f,var(--amber) 55%,var(--amber2));box-shadow:0 5px 0 #7a4410,0 10px 18px #000a}
+#play:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4410}
+.vol{flex:1;color:var(--dim);font-size:.7rem;letter-spacing:.16em}input[type=range]{width:100%;accent-color:var(--amber)}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.presets button{padding:11px 4px;border:0;border-radius:9px;font-weight:800;font-size:.72rem;letter-spacing:.12em;color:#e7d4b5;cursor:pointer;background:linear-gradient(#4b3320,#2d1c10);box-shadow:0 3px 0 #150b04,inset 0 1px 0 #ffffff22}
+.presets button.on{color:#2a1604;background:linear-gradient(#ffd185,var(--amber));box-shadow:0 1px 0 #150b04,0 0 14px #ffb02e66}
+.panel{margin-top:12px;background:#0f0b07cc;border:1px solid #2e1f10;border-radius:16px;padding:16px}.panel h2{margin:0 0 8px;font-size:.72rem;color:var(--dim);letter-spacing:.16em;text-transform:uppercase}
+.big{font-size:1.2rem;font-weight:700}.dim{color:var(--dim)}.kind{color:var(--amber);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase}
+.bar{height:5px;background:#2a1d10;border-radius:5px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--amber)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #2b1d10}li:first-child{border:0}li.cur{color:var(--amber);font-weight:700}li span:last-child{color:var(--dim);white-space:nowrap}
+li.col{display:block}
+footer{text-align:center;color:#7d6b55;font-size:.72rem;margin-top:22px;letter-spacing:.1em}
+#gate{position:fixed;inset:0;background:#0d0805ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;border:0;color:var(--amber);font:700 1.1rem system-ui;letter-spacing:.2em;cursor:pointer;width:100%}
+#gate[hidden]{display:none}#gate img{width:92px;height:92px;border-radius:22px;box-shadow:0 0 40px #ffb02e55}#gate span{animation:pl 1.4s infinite}@keyframes pl{50%{opacity:.4}}
+</style></head><body>
+<button id="gate" hidden><img src="logo.svg" alt=""><span>TAP TO TUNE IN</span></button>
+<main>
+<div class="set">
+ <header class="top"><img class="logo" src="logo.svg" alt="Ideawood Radio logo"><div class="brand"><b id="station">IDEAWOOD</b><small>RADIO</small></div>
+  <div class="leds"><span class="led" id="st">STEREO</span><span class="led red" id="onair">ON AIR</span></div></header>
+ <div class="face">
+  <div class="lcd"><div class="freq"><span id="freq">96.5</span><small>FM<br>MHz</small></div><div class="rds"><span id="rds">IDEAWOOD RADIO</span></div></div>
+  <div class="dial"><svg id="scale" viewBox="0 0 600 64" preserveAspectRatio="none"></svg><div class="needle" id="needle"></div></div>
+  <div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ctrl"><button id="play" aria-label="Play or pause">❚❚</button><div class="vol">VOLUME<input id="vol" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></div></div>
+ </div>
+ <nav class="presets" id="tabs"><button data-t="live" class="on">LIVE</button><button data-t="sched">SCHEDULE</button><button data-t="news">NEWS</button><button data-t="notices">NOTICES</button></nav>
 </div>
-<div class="card"><h2>Today's schedule</h2><ul id="sched"></ul></div>
-<div class="card" id="newscard" hidden><h2>Latest headlines</h2><ul id="news"></ul></div>
+<section class="panel" id="t-live"><div class="kind" id="slotkind">On now</div><div class="big" id="prog">—</div><div class="dim" id="desc"></div>
+ <div style="margin-top:14px" id="now">Tuning in…</div><div class="bar"><i id="bar"></i></div><div class="dim" id="msg" style="margin-top:8px"></div></section>
+<section class="panel" id="t-sched" hidden><h2>Today's schedule</h2><ul id="sched"></ul></section>
+<section class="panel" id="t-news" hidden><h2>Latest headlines</h2><ul id="news"></ul><div class="dim" id="newsmeta" style="margin-top:10px"></div></section>
+<section class="panel" id="t-notices" hidden><h2>Station notices</h2><ul id="notices"></ul></section>
+<footer>IDEAWOOD CODE · 24/7</footer>
 </main>
 <audio id="a" preload="auto"></audio>
 <script src="engine.js"></script>
 <script>
-const $=id=>document.getElementById(id), A=$('a'), E=window.RadioEngine;
+const $=id=>document.getElementById(id),A=$('a'),E=window.RadioEngine;
 const st={bad:new Set(),tracks:[],announcements:[],news:null};
-let playing=false,curUrl='',lastSync=0;
+let want=true,blocked=false,curUrl='',lastRds='';
 const j=async(u,d)=>{try{const r=await fetch(u+'?t='+Math.floor(Date.now()/60000),{cache:'no-store'});if(!r.ok)throw 0;return await r.json()}catch(e){return d}};
+// ---- dial
+function freqNum(){const f=parseFloat(st.settings&&st.settings.frequency);return isFinite(f)?Math.min(108,Math.max(88,f)):96.5}
+function drawScale(){let s='';for(let f=88;f<=108.01;f+=.5){const x=20+(f-88)/20*560,major=Math.abs(f%2)<.01;s+=`<line x1="${x}" x2="${x}" y1="${major?8:14}" y2="${major?30:24}" stroke="#d9a35a" stroke-width="1.3"/>`;
+ if(Math.abs(f%4)<.01)s+=`<text x="${x}" y="48" fill="#d9a35a" font-size="13" font-family="Courier New,monospace" text-anchor="middle">${f}</text>`}$('scale').innerHTML=s}
+function tune(){const f=freqNum();$('freq').textContent=f.toFixed(1);const x=(20+(f-88)/20*560)/600*100;$('needle').style.left='0%';setTimeout(()=>$('needle').style.left='calc('+x+'% - 1px)',120)}
+setInterval(()=>{const on=want&&!A.paused&&!blocked;$('meter').classList.toggle('on',on);document.querySelectorAll('#meter i').forEach(i=>i.style.height=on?(25+Math.random()*75)+'%':'30%');$('st').classList.toggle('on',on);$('onair').classList.toggle('on',on)},400);
+// ---- data
 async function loadAll(){
   const [s,p,sc,t,an,n]=await Promise.all([j('data/settings.json'),j('data/programs.json',[]),j('data/schedule.json',{slots:[]}),j('generated/library.json',[]),j('generated/announcements.json',[]),j('generated/news.json',null)]);
   Object.assign(st,{settings:s||{timezone:'UTC'},programs:p,schedule:sc,tracks:t,announcements:an,news:n});
-  $('station').textContent=st.settings.station_name||'Radio';document.title=st.settings.station_name||'Radio';$('tagline').textContent=st.settings.tagline||'';
-  renderSchedule();renderNews();
+  const name=st.settings.station_name||'Ideawood Radio';document.title=name;$('station').textContent=name.replace(/\s*radio\s*$/i,'').toUpperCase();
+  renderSchedule();renderNews();renderNotices();
 }
-const fmt=s=>{const m=Math.floor(s/60);return m+':'+String(Math.floor(s%60)).padStart(2,'0')};
-function renderSchedule(){
-  const z=E.zoned(Date.now(),st.settings.timezone),ul=$('sched');ul.innerHTML='';
-  const cur=E.locate(st,Date.now()).slot;
-  (st.schedule.slots||[]).filter(s=>(s.days||[0,1,2,3,4,5,6]).includes(z.dow)||E.toSec(s.end)<=E.toSec(s.start)).sort((a,b)=>E.toSec(a.start)-E.toSec(b.start)).forEach(s=>{
-    const p=st.programs.find(x=>x.id===s.program);const li=document.createElement('li');if(s===cur)li.className='cur';
-    li.innerHTML='<span></span><span>'+s.start+' – '+s.end+'</span>';li.firstChild.textContent=p?p.name:s.program;ul.appendChild(li)});
-}
-function renderNews(){const h=st.news&&st.news.headlines||[];$('newscard').hidden=!h.length;$('news').innerHTML='';h.forEach(x=>{const li=document.createElement('li');li.textContent=x;$('news').appendChild(li)})}
+const li=(a,b)=>{const e=document.createElement('li');const x=document.createElement('span'),y=document.createElement('span');x.textContent=a;y.textContent=b||'';e.append(x,y);return e};
+function renderSchedule(){const z=E.zoned(Date.now(),st.settings.timezone),ul=$('sched');ul.innerHTML='';const cur=E.locate(st,Date.now()).slot;
+ (st.schedule.slots||[]).filter(s=>(s.days||[0,1,2,3,4,5,6]).includes(z.dow)||E.toSec(s.end)<=E.toSec(s.start)).sort((a,b)=>E.toSec(a.start)-E.toSec(b.start)).forEach(s=>{const p=st.programs.find(x=>x.id===s.program);const e=li(p?p.name:s.program,s.start+' – '+s.end);if(s===cur)e.className='cur';ul.appendChild(e)});
+ if(!ul.children.length)ul.appendChild(li('Always on air'))}
+function renderNews(){const ul=$('news');ul.innerHTML='';((st.news&&st.news.headlines)||[]).forEach(h=>{const e=li(h);e.className='col';ul.appendChild(e)});
+ if(!ul.children.length)ul.appendChild(li('No bulletin yet. The next one is built within the hour.'));
+ $('newsmeta').textContent=st.news&&st.news.generated_at?'Bulletin plays at the top of every hour. Updated '+new Date(st.news.generated_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):''}
+function renderNotices(){const ul=$('notices');ul.innerHTML='';(st.announcements||[]).filter(a=>a.text).forEach(a=>{const e=li(a.text);e.className='col';ul.appendChild(e)});if(!ul.children.length)ul.appendChild(li('No notices right now.'))}
+// ---- engine
 function tick(){
-  if(!st.settings)return;const now=Date.now(),r=E.locate(st,now);
-  const on=r.kind!=='off';$('live').classList.toggle('on',on&&playing);$('livetxt').textContent=playing&&on?'ON AIR':(on?'LIVE — PRESS PLAY':'OFF AIR');
-  $('prog').textContent=r.program?r.program.name:'Off air';$('desc').textContent=r.program&&r.program.description||'';
-  if(!on){$('now').textContent=st.tracks.length?'Taking a short break.':'No music loaded yet.';if(playing)A.pause();return}
+  if(!st.settings)return;const now=Date.now(),r=E.locate(st,now),on=r.kind!=='off';
+  $('prog').textContent=r.program?r.program.name:'Off air';$('desc').textContent=(r.program&&r.program.description)||'';
+  if(!on){$('now').textContent=st.tracks.length?'Taking a short break.':'No music loaded yet — add songs in the manager.';$('rds').textContent='IDEAWOOD RADIO';return}
   const it=r.item;$('slotkind').textContent=r.kind==='news'?'News':r.kind==='announcement'?'Announcement':'Now playing';
   $('now').textContent=it.title;$('bar').style.width=Math.min(100,r.offset/it.duration*100)+'%';
-  if('mediaSession' in navigator&&it.url!==curUrl)navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:(r.program&&r.program.name)||'',album:st.settings.station_name||''});
-  if(!playing)return;
-  if(it.url!==curUrl){curUrl=it.url;setSrc(it.url);}
+  const rds=(r.kind==='news'?'NEWS · ':'')+(r.program?r.program.name.toUpperCase()+' · ':'')+it.title.toUpperCase();if(rds!==lastRds){lastRds=rds;$('rds').textContent=rds}
+  if('mediaSession' in navigator&&it.url!==curUrl)navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:r.program?r.program.name:'',album:st.settings.station_name||'Ideawood Radio',artwork:[{src:'logo.svg',sizes:'512x512',type:'image/svg+xml'}]});
+  if(!want)return;if(it.url!==curUrl){curUrl=it.url;setSrc(it.url)}
 }
-function setSrc(u){A.setAttribute('src',u);A.addEventListener('loadedmetadata',function f(){A.removeEventListener('loadedmetadata',f);const r=E.locate(st,Date.now());if(r.item&&r.item.url===curUrl&&r.offset<A.duration-1)A.currentTime=r.offset;A.play().catch(()=>{$('msg').textContent='Tap play to start audio.'})})}
-setInterval(()=>{ // drift correction
-  if(!playing||A.paused||!A.duration)return;const r=E.locate(st,Date.now());
-  if(r.item&&r.item.url===curUrl&&Math.abs(A.currentTime-r.offset)>5&&r.offset<A.duration-1)A.currentTime=r.offset},4000);
+function gate(show){$('gate').hidden=!show}
+function tryPlay(){A.play().then(()=>{blocked=false;gate(false);$('msg').textContent='';$('play').textContent='❚❚'}).catch(()=>{blocked=true;gate(true);$('play').textContent='▶'})}
+function setSrc(u){A.setAttribute('src',u);A.addEventListener('loadedmetadata',function f(){A.removeEventListener('loadedmetadata',f);const r=E.locate(st,Date.now());if(r.item&&r.item.url===curUrl&&r.offset<A.duration-1)A.currentTime=r.offset;tryPlay()})}
+function resume(){want=true;curUrl='';$('play').textContent='❚❚';tick()}
+setInterval(()=>{if(!want||A.paused||!A.duration)return;const r=E.locate(st,Date.now());if(r.item&&r.item.url===curUrl&&Math.abs(A.currentTime-r.offset)>5&&r.offset<A.duration-1)A.currentTime=r.offset},4000);
 A.addEventListener('error',()=>{if(curUrl){st.bad.add(curUrl);curUrl='';setTimeout(tick,300)}});
 A.addEventListener('ended',()=>{curUrl='';tick()});
-$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'❚❚':'▶';if(playing){curUrl='';tick()}else{A.pause();A.removeAttribute('src');curUrl=''}tick()};
+// autoplay: try on load; if the browser blocks sound, the first tap/key anywhere starts the radio
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,e=>{if(want&&blocked&&!(e.target.closest&&e.target.closest('#play')))resume()},{passive:true}));
+$('gate').onclick=resume;
+$('play').onclick=()=>{if(want&&blocked){resume();return}want=!want;if(want)resume();else{A.pause();A.removeAttribute('src');curUrl='';$('play').textContent='▶';gate(false)}};
 $('vol').oninput=e=>A.volume=+e.target.value;A.volume=.9;
-loadAll().then(()=>{tick();setInterval(tick,1000);setInterval(()=>loadAll(),10*60*1000)});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['live','sched','news','notices'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t)});
+if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',resume);navigator.mediaSession.setActionHandler('pause',()=>$('play').click())}
+drawScale();
+loadAll().then(()=>{tune();tick();setInterval(tick,1000);setInterval(loadAll,10*60*1000)});
 </script></body></html>

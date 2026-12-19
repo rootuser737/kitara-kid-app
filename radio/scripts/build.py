@@ -51,7 +51,7 @@ async def tts(text, voices, path):
             return True
         except Exception as e:  # try the fallback voice
             last = e
-    print("TTS failed:", last)
+    print("::warning::TTS failed:", last)
     return False
 
 
@@ -62,7 +62,7 @@ def build_library(settings, cache):
         try:
             rel = json.loads(http(f"https://api.github.com/repos/{repo}/releases/tags/{tag}"))
         except Exception as e:
-            print(f"library source {src} failed: {e}")
+            print(f"::warning::library source {src} failed: {e}")
             continue
         for a in rel.get("assets", []):
             if not a["name"].lower().endswith(".mp3"):
@@ -79,7 +79,7 @@ def build_library(settings, cache):
     tracks.sort(key=lambda t: t["order"])
     for t in tracks: t.pop("order")
     (GEN / "library.json").write_text(json.dumps(tracks, indent=1), encoding="utf-8")
-    print(f"library: {len(tracks)} tracks")
+    print(f"::notice::library: {len(tracks)} tracks")
 
 
 async def build_announcements(settings):
@@ -88,7 +88,7 @@ async def build_announcements(settings):
     (GEN / "announcements").mkdir(parents=True, exist_ok=True)
     for a in load("announcements.json"):
         if a.get("enabled") is False: continue
-        entry = {"id": a["id"], "enabled": True, "programs": a.get("programs", [])}
+        entry = {"id": a["id"], "enabled": True, "programs": a.get("programs", []), "text": a.get("text", "")}
         if a.get("audio"):
             try: entry.update(url=a["audio"], duration=probe(a["audio"]))
             except Exception as e: print("announcement audio failed", a["id"], e); continue
@@ -101,7 +101,7 @@ async def build_announcements(settings):
         else: continue
         out.append(entry)
     (GEN / "announcements.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(f"announcements: {len(out)}")
+    print(f"::notice::announcements: {len(out)}")
 
 
 def clean(s, limit):
@@ -125,7 +125,7 @@ async def build_news(settings):
                     seen.add(title.lower()); items.append((title, clean(e.get("summary"), 200)))
         i += 1
     if not items:
-        print("no news items; skipping bulletin"); return
+        print("::warning::no news items; skipping bulletin"); return
     tz = ZoneInfo(settings.get("timezone", "UTC"))
     when = (dt.datetime.now(tz) + dt.timedelta(minutes=20)).strftime("%-I %p")
     name = settings.get("station_name", "Kitara Radio")
@@ -139,7 +139,7 @@ async def build_news(settings):
             "url": "generated/news.mp3", "duration": probe(path),
             "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
             "headlines": [t for t, _ in items]}, indent=1), encoding="utf-8")
-        print(f"news: {len(items)} items")
+        print(f"::notice::news: {len(items)} items")
 
 
 async def main():
@@ -154,7 +154,7 @@ async def main():
     CACHE_FILE.write_text(json.dumps(cache))
     for step in (build_announcements, build_news):
         try: await step(settings)
-        except Exception as e: print(f"{step.__name__} failed: {e}")
+        except Exception as e: print(f"::warning::{step.__name__} failed: {e}")
 
 
 asyncio.run(main())

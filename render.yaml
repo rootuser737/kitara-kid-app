@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ideawood-radio-manager
+    runtime: python
+    plan: free
+    buildCommand: pip install -r manager/requirements.txt
+    startCommand: gunicorn --chdir manager app:app --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /healthz
+    envVars:
+      - key: GITHUB_REPO
+        value: rootuser737/kitara-kid-app
+      - key: GITHUB_BRANCH
+        value: main
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Radio Manager</title>
+<title>Ideawood Radio Manager</title><link rel="icon" href="logo.svg">
 <style>
 :root{--bg:#121212;--s1:#1b1b1b;--s2:#232323;--gold:#e8a33d;--cream:#f5f0e6;--dim:#a8a29a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:15px/1.45 system-ui,sans-serif}
@@ -15,7 +15,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}nav button{background:var(
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.days{display:flex;gap:6px;flex-wrap:wrap}.days label{margin:0;display:flex;gap:4px;align-items:center;color:var(--cream)}.days input{width:auto}
 #status{position:sticky;bottom:0;background:#0d0d0d;border-top:1px solid #2c2c2c;padding:10px 18px;margin:0 -18px}
 </style></head><body><main>
-<h1>Radio Manager</h1><div class="dim">Edits the station files in your GitHub repo. Every save triggers a rebuild.</div>
+<h1>Ideawood Radio Manager</h1><div class="dim">Edits the station files in your GitHub repo. Every save triggers a rebuild.</div>
 <div class="card" id="login">
   <div class="grid"><div><label>Repo (owner/name)</label><input id="repo" placeholder="rootuser737/kitara-kid-app"></div>
   <div><label>Branch</label><input id="branch" value="main"></div>
@@ -30,16 +30,16 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}nav button{background:var(
 <div id="status" class="dim">Not connected.</div>
 </main>
 <script>
-const $=id=>document.getElementById(id);let cfg={},files={},tab='schedule';
+const SERVER=!!window.RADIO_SERVER;const $=id=>document.getElementById(id);let cfg={},files={},tab='schedule';
 const FILES=['settings','programs','schedule','announcements'];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const say=(m,bad)=>{$('status').textContent=m;$('status').style.color=bad?'#ff8a8a':''};
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));const b64e=s=>btoa(unescape(encodeURIComponent(s)));
 const api=(path,opt={})=>fetch('https://api.github.com/repos/'+cfg.repo+path,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,...(opt.headers||{})}});
-async function loadFile(n){const r=await api('/contents/radio/data/'+n+'.json?ref='+cfg.branch);if(!r.ok)throw new Error(n+': '+r.status);const j=await r.json();files[n]={sha:j.sha,data:JSON.parse(b64d(j.content)),dirty:false,orig:b64d(j.content)}}
-async function connect(){cfg={repo:$('repo').value.trim(),branch:$('branch').value.trim()||'main',token:$('token').value.trim()};
+async function loadFile(n){if(SERVER){const r=await fetch('/api/data/'+n);if(!r.ok)throw new Error(n+': '+r.status);files[n]={data:await r.json(),dirty:false};return}const r=await api('/contents/radio/data/'+n+'.json?ref='+cfg.branch);if(!r.ok)throw new Error(n+': '+r.status);const j=await r.json();files[n]={sha:j.sha,data:JSON.parse(b64d(j.content)),dirty:false,orig:b64d(j.content)}}
+async function connect(){if(SERVER){const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('token').value})});if(!r.ok){say('Wrong password.',1);return}cfg={};try{say('Loading…');for(const n of FILES)await loadFile(n);$('login').hidden=true;$('app').hidden=false;tabs();render();say('Connected.');status()}catch(e){say('Could not load: '+e.message,1)}return}cfg={repo:$('repo').value.trim(),branch:$('branch').value.trim()||'main',token:$('token').value.trim()};
   try{say('Loading…');for(const n of FILES)await loadFile(n);localStorage.setItem('radioAdmin',JSON.stringify(cfg));$('login').hidden=true;$('app').hidden=false;tabs();render();say('Connected to '+cfg.repo)}catch(e){say('Could not connect: '+e.message+' (check repo, branch and token)',1)}}
-function tabs(){$('tabs').innerHTML='';[['schedule','Schedule'],['programs','Programs'],['announcements','Announcements & news'],['settings','Station settings']].forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.className=tab===k?'on':'';b.onclick=()=>{tab=k;tabs();render()};$('tabs').appendChild(b)})}
+function tabs(){$('tabs').innerHTML='';[...(SERVER?[['songs','Upload songs']]:[]),['schedule','Schedule'],['programs','Programs'],['announcements','Announcements & news'],['settings','Station settings']].forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.className=tab===k?'on':'';b.onclick=()=>{tab=k;tabs();render()};$('tabs').appendChild(b)})}
 const mark=n=>files[n].dirty=true;
 function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
 function field(label,type,val,on,opts){const w=el('<div><label></label></div>');w.firstChild.textContent=label;let i;
@@ -48,7 +48,13 @@ function field(label,type,val,on,opts){const w=el('<div><label></label></div>');
   else if(type==='bool'){i=document.createElement('input');i.type='checkbox';i.style.width='auto';i.checked=!!val}
   else{i=document.createElement('input');i.type=type;i.value=val??''}
   i.oninput=i.onchange=()=>on(type==='bool'?i.checked:type==='number'?(i.value===''?0:+i.value):i.value);w.appendChild(i);return w}
-function render(){const p=$('panel');p.innerHTML='';({schedule:rSchedule,programs:rPrograms,announcements:rAnn,settings:rSettings})[tab](p)}
+async function status(){try{const r=await fetch('/api/status');const j=await r.json();say('Last build: '+(j.conclusion||j.status||'none')+(j.site?'  ·  '+j.site:''))}catch(e){}}
+function rSongs(p){const c=el('<div class="card"></div>');c.appendChild(el('<p class="dim">Upload MP3 files. They are stored in this repo\'s <b>songs</b> release and join the rotation after the next build (started automatically when uploads finish).</p>'));
+  const i=document.createElement('input');i.type='file';i.accept='audio/mpeg,.mp3';i.multiple=true;c.appendChild(i);const out=el('<p class="dim"></p>');
+  const b=el('<button>Upload</button>');b.onclick=async()=>{if(!i.files.length){out.textContent='Choose one or more MP3 files first.';return}let ok=0;for(const f of i.files){out.textContent='Uploading '+f.name+' ('+(ok+1)+'/'+i.files.length+')…';const fd=new FormData();fd.append('file',f);try{const r=await fetch('/api/upload',{method:'POST',body:fd});if(!r.ok)throw new Error((await r.text()).slice(0,120));ok++}catch(e){out.textContent='Failed: '+f.name+' — '+e.message;return}}
+    out.textContent='Uploaded '+ok+' song(s). Starting rebuild…';await build();out.textContent='Uploaded '+ok+' song(s). Rebuild started.'};
+  c.appendChild(b);c.appendChild(out);p.appendChild(c)}
+function render(){const p=$('panel');p.innerHTML='';({songs:rSongs,schedule:rSchedule,programs:rPrograms,announcements:rAnn,settings:rSettings})[tab](p)}
 const progOpts=()=>files.programs.data.map(x=>[x.id,x.name]);
 function rSchedule(p){const f=files.schedule,d=f.data;const c=el('<div class="card"></div>');
   c.appendChild(field('Default program (when no slot matches)','select',d.default,v=>{d.default=v;mark('schedule')},progOpts()));
@@ -78,17 +84,19 @@ function rAnn(p){const d=files.announcements.data,c=el('<div class="card"></div>
     const x=el('<button class="x">Remove</button>');x.onclick=()=>{d.splice(i,1);mark('announcements');render()};it.appendChild(x);c.appendChild(it)});
   const a=el('<button class="g">+ Add announcement</button>');a.onclick=()=>{d.push({id:'notice-'+(d.length+1),enabled:true,text:'',programs:[],audio:''});mark('announcements');render()};c.appendChild(a);p.appendChild(c)}
 function rSettings(p){const d=files.settings.data,c=el('<div class="card"></div>'),g=el('<div class="grid"></div>');const S=(l,k,t='text')=>g.appendChild(field(l,t,d[k],v=>{d[k]=v;mark('settings')}));
-  S('Station name','station_name');S('Tagline','tagline');S('Timezone (IANA)','timezone');S('News at minute of each hour','news_minute','number');S('Headlines per bulletin','news_headlines','number');S('News voice','news_voice');S('Announcer voice','announcer_voice');c.appendChild(g);
+  S('Station name','station_name');S('FM frequency (88.0 – 108.0)','frequency');S('Tagline','tagline');S('Timezone (IANA)','timezone');S('News at minute of each hour','news_minute','number');S('Headlines per bulletin','news_headlines','number');S('News voice','news_voice');S('Announcer voice','announcer_voice');c.appendChild(g);
   c.appendChild(field('News feeds (RSS URLs, one per line)','area',(d.news_feeds||[]).join('\n'),v=>{d.news_feeds=v.split('\n').map(x=>x.trim()).filter(Boolean);mark('settings')}));
   c.appendChild(field('Music sources (owner/repo@release-tag, one per line)','area',(d.library_sources||[]).join('\n'),v=>{d.library_sources=v.split('\n').map(x=>x.trim()).filter(Boolean);mark('settings')}));
   c.appendChild(el('<p class="dim">Add songs by uploading MP3s to the release. They join the rotation on the next build (hourly).</p>'));p.appendChild(c)}
 async function save(){try{let n=0;for(const k of FILES){const f=files[k];if(!f.dirty)continue;const text=JSON.stringify(f.data,null,2)+'\n';
+    if(SERVER){const r=await fetch('/api/data/'+k,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(f.data)});if(!r.ok)throw new Error(k+': '+r.status);f.dirty=false;n++;continue}
     const r=await api('/contents/radio/data/'+k+'.json',{method:'PUT',body:JSON.stringify({message:'Radio manager: update '+k,content:b64e(text),sha:f.sha,branch:cfg.branch})});
     if(!r.ok)throw new Error(k+': '+r.status+' '+(await r.text()).slice(0,120));f.sha=(await r.json()).content.sha;f.dirty=false;n++}
   say(n?'Saved '+n+' file(s). The site rebuilds in about a minute.':'Nothing changed.')}catch(e){say('Save failed: '+e.message,1)}}
-async function build(){const r=await api('/actions/workflows/radio.yml/dispatches',{method:'POST',body:JSON.stringify({ref:cfg.branch})});say(r.ok?'Rebuild started.':'Could not start rebuild ('+r.status+')',!r.ok)}
+async function build(){if(SERVER){const r=await fetch('/api/build',{method:'POST'});say(r.ok?'Rebuild started. The site updates in about 2 minutes.':'Could not start rebuild ('+r.status+')',!r.ok);return}const r=await api('/actions/workflows/radio.yml/dispatches',{method:'POST',body:JSON.stringify({ref:cfg.branch})});say(r.ok?'Rebuild started.':'Could not start rebuild ('+r.status+')',!r.ok)}
 $('connect').onclick=connect;$('save').onclick=save;$('build').onclick=build;$('logout').onclick=()=>{localStorage.removeItem('radioAdmin');location.reload()};
 try{const s=JSON.parse(localStorage.getItem('radioAdmin')||'null');if(s){$('repo').value=s.repo;$('branch').value=s.branch;$('token').value=s.token}}catch(e){}
 if(!$('repo').value&&location.hostname.endsWith('.github.io')){$('repo').value=location.hostname.split('.')[0]+'/'+(location.pathname.split('/')[1]||'')}
 window.addEventListener('beforeunload',e=>{if(Object.values(files).some(f=>f.dirty)){e.preventDefault();e.returnValue=''}});
+if(SERVER){$('repo').parentElement.hidden=true;$('branch').parentElement.hidden=true;$('token').value='';$('token').previousElementSibling.textContent='Admin password';$('login').querySelector('p').hidden=true;tab='songs'}
 </script></body></html>

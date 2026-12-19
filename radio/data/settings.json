@@ -1,6 +1,6 @@
 {
-  "station_name": "Kitara Radio",
-  "tagline": "Kitara Kid, 24/7",
+  "station_name": "Ideawood Radio",
+  "tagline": "Music, news & notices \u2014 24/7",
   "timezone": "Africa/Kampala",
   "news_minute": 0,
   "news_headlines": 6,
@@ -12,6 +12,8 @@
     "https://www.aljazeera.com/xml/rss/all.xml"
   ],
   "library_sources": [
-    "Goddy36-A/kitara-kid-app@kitara-kid-all-songs"
-  ]
+    "Goddy36-A/kitara-kid-app@kitara-kid-all-songs",
+    "rootuser737/kitara-kid-app@songs"
+  ],
+  "frequency": "96.5"
 }
