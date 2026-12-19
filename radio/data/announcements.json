@@ -1,0 +1,5 @@
+[
+  {"id":"welcome","enabled":true,"text":"You are listening to Kitara Radio, the home of Kitara Kid music, twenty four hours a day.","programs":[],"audio":""},
+  {"id":"app","enabled":true,"text":"Carry the music with you. Get the Kitara Kid app on your Android phone.","programs":[],"audio":""},
+  {"id":"youtube","enabled":true,"text":"Watch the latest Kitara Kid videos on YouTube, and follow the channel so you never miss a release.","programs":[],"audio":""}
+]

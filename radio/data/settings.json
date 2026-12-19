@@ -1,0 +1,17 @@
+{
+  "station_name": "Kitara Radio",
+  "tagline": "Kitara Kid, 24/7",
+  "timezone": "Africa/Kampala",
+  "news_minute": 0,
+  "news_headlines": 6,
+  "news_max_age_hours": 3,
+  "news_voice": "en-GB-RyanNeural",
+  "announcer_voice": "en-GB-SoniaNeural",
+  "news_feeds": [
+    "http://feeds.bbci.co.uk/news/world/africa/rss.xml",
+    "https://www.aljazeera.com/xml/rss/all.xml"
+  ],
+  "library_sources": [
+    "Goddy36-A/kitara-kid-app@kitara-kid-all-songs"
+  ]
+}

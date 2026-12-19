@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio Manager</title>
+<style>
+:root{--bg:#121212;--s1:#1b1b1b;--s2:#232323;--gold:#e8a33d;--cream:#f5f0e6;--dim:#a8a29a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:15px/1.45 system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:18px}h1{font-size:1.3rem;margin:0 0 4px}.dim{color:var(--dim)}
+.card{background:var(--s1);border:1px solid #2c2c2c;border-radius:14px;padding:16px;margin:14px 0}
+input,select,textarea{width:100%;background:var(--s2);color:var(--cream);border:1px solid #3a3a3a;border-radius:8px;padding:8px;font:inherit}
+textarea{min-height:60px}label{display:block;margin:10px 0 4px;color:var(--dim);font-size:.85rem}
+button{background:var(--gold);color:#121212;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+button.g{background:var(--s2);color:var(--cream);border:1px solid #3a3a3a}button.x{background:#3a1d1d;color:#ffb4b4;padding:6px 10px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}nav button{background:var(--s2);color:var(--cream)}nav button.on{background:var(--gold);color:#121212}
+.item{border:1px solid #2f2f2f;border-radius:10px;padding:10px;margin:10px 0;display:grid;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.days{display:flex;gap:6px;flex-wrap:wrap}.days label{margin:0;display:flex;gap:4px;align-items:center;color:var(--cream)}.days input{width:auto}
+#status{position:sticky;bottom:0;background:#0d0d0d;border-top:1px solid #2c2c2c;padding:10px 18px;margin:0 -18px}
+</style></head><body><main>
+<h1>Radio Manager</h1><div class="dim">Edits the station files in your GitHub repo. Every save triggers a rebuild.</div>
+<div class="card" id="login">
+  <div class="grid"><div><label>Repo (owner/name)</label><input id="repo" placeholder="rootuser737/kitara-kid-app"></div>
+  <div><label>Branch</label><input id="branch" value="main"></div>
+  <div><label>GitHub token</label><input id="token" type="password" placeholder="fine-grained token"></div></div>
+  <p class="dim">Token needs <b>Contents: read/write</b> and <b>Actions: read/write</b> on this repo only. It stays in this browser (localStorage), never in the repo.</p>
+  <button id="connect">Connect</button>
+</div>
+<div id="app" hidden>
+  <nav id="tabs"></nav><div id="panel"></div>
+  <div class="card"><button id="save">Save &amp; publish</button> <button class="g" id="build">Rebuild now</button> <button class="g" id="logout">Disconnect</button></div>
+</div>
+<div id="status" class="dim">Not connected.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let cfg={},files={},tab='schedule';
+const FILES=['settings','programs','schedule','announcements'];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const say=(m,bad)=>{$('status').textContent=m;$('status').style.color=bad?'#ff8a8a':''};
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+const api=(path,opt={})=>fetch('https://api.github.com/repos/'+cfg.repo+path,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,...(opt.headers||{})}});
+async function loadFile(n){const r=await api('/contents/radio/data/'+n+'.json?ref='+cfg.branch);if(!r.ok)throw new Error(n+': '+r.status);const j=await r.json();files[n]={sha:j.sha,data:JSON.parse(b64d(j.content)),dirty:false,orig:b64d(j.content)}}
+async function connect(){cfg={repo:$('repo').value.trim(),branch:$('branch').value.trim()||'main',token:$('token').value.trim()};
+  try{say('Loading…');for(const n of FILES)await loadFile(n);localStorage.setItem('radioAdmin',JSON.stringify(cfg));$('login').hidden=true;$('app').hidden=false;tabs();render();say('Connected to '+cfg.repo)}catch(e){say('Could not connect: '+e.message+' (check repo, branch and token)',1)}}
+function tabs(){$('tabs').innerHTML='';[['schedule','Schedule'],['programs','Programs'],['announcements','Announcements & news'],['settings','Station settings']].forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.className=tab===k?'on':'';b.onclick=()=>{tab=k;tabs();render()};$('tabs').appendChild(b)})}
+const mark=n=>files[n].dirty=true;
+function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+function field(label,type,val,on,opts){const w=el('<div><label></label></div>');w.firstChild.textContent=label;let i;
+  if(type==='select'){i=document.createElement('select');opts.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;i.appendChild(o)});i.value=val??''}
+  else if(type==='area'){i=document.createElement('textarea');i.value=val||''}
+  else if(type==='bool'){i=document.createElement('input');i.type='checkbox';i.style.width='auto';i.checked=!!val}
+  else{i=document.createElement('input');i.type=type;i.value=val??''}
+  i.oninput=i.onchange=()=>on(type==='bool'?i.checked:type==='number'?(i.value===''?0:+i.value):i.value);w.appendChild(i);return w}
+function render(){const p=$('panel');p.innerHTML='';({schedule:rSchedule,programs:rPrograms,announcements:rAnn,settings:rSettings})[tab](p)}
+const progOpts=()=>files.programs.data.map(x=>[x.id,x.name]);
+function rSchedule(p){const f=files.schedule,d=f.data;const c=el('<div class="card"></div>');
+  c.appendChild(field('Default program (when no slot matches)','select',d.default,v=>{d.default=v;mark('schedule')},progOpts()));
+  d.slots.forEach((s,i)=>{const it=el('<div class="item"></div>');const days=el('<div class="days"></div>');
+    DAYS.forEach((n,k)=>{const l=el('<label><input type="checkbox"> '+n+'</label>');const cb=l.firstChild;cb.checked=(s.days||[]).includes(k);cb.onchange=()=>{s.days=DAYS.map((_,q)=>q).filter(q=>q===k?cb.checked:(s.days||[]).includes(q));mark('schedule')};days.appendChild(l)});
+    it.appendChild(days);const g=el('<div class="grid"></div>');
+    g.appendChild(field('Start (HH:MM)','text',s.start,v=>{s.start=v;mark('schedule')}));g.appendChild(field('End (HH:MM, can pass midnight)','text',s.end,v=>{s.end=v;mark('schedule')}));
+    g.appendChild(field('Program','select',s.program,v=>{s.program=v;mark('schedule')},progOpts()));it.appendChild(g);
+    const x=el('<button class="x">Remove slot</button>');x.onclick=()=>{d.slots.splice(i,1);mark('schedule');render()};it.appendChild(x);c.appendChild(it)});
+  const a=el('<button class="g">+ Add slot</button>');a.onclick=()=>{d.slots.push({days:[0,1,2,3,4,5,6],start:'00:00',end:'01:00',program:files.programs.data[0]?.id});mark('schedule');render()};c.appendChild(a);
+  c.appendChild(el('<p class="dim">Later slots win if two overlap. Times use the station timezone.</p>'));p.appendChild(c)}
+function rPrograms(p){const d=files.programs.data,c=el('<div class="card"></div>');
+  d.forEach((s,i)=>{const it=el('<div class="item"></div>'),g=el('<div class="grid"></div>');
+    g.appendChild(field('ID (no spaces)','text',s.id,v=>{s.id=v.trim().replace(/\s+/g,'-');mark('programs')}));g.appendChild(field('Name','text',s.name,v=>{s.name=v;mark('programs')}));
+    g.appendChild(field('Type','select',s.type,v=>{s.type=v;mark('programs')},[['music','Music (+ announcements)'],['announcements','Announcements only']]));
+    g.appendChild(field('Announcement every N songs','number',s.announce_every,v=>{s.announce_every=v;mark('programs')}));
+    g.appendChild(field('Only songs whose title contains','text',s.filter,v=>{s.filter=v;mark('programs')}));g.appendChild(field('Hourly news','bool',s.news!==false,v=>{s.news=v;mark('programs')}));
+    it.appendChild(g);it.appendChild(field('Description','text',s.description,v=>{s.description=v;mark('programs')}));
+    const x=el('<button class="x">Remove program</button>');x.onclick=()=>{d.splice(i,1);mark('programs');render()};it.appendChild(x);c.appendChild(it)});
+  const a=el('<button class="g">+ Add program</button>');a.onclick=()=>{d.push({id:'new-show-'+(d.length+1),name:'New Show',type:'music',description:'',announce_every:5,news:true,filter:''});mark('programs');render()};c.appendChild(a);p.appendChild(c)}
+function rAnn(p){const d=files.announcements.data,c=el('<div class="card"></div>');
+  c.appendChild(el('<p class="dim">Written text is turned into speech automatically on the next build. Leave “programs” empty to play on every music show, or list program IDs separated by commas. Or paste a direct MP3 link in “audio” instead of text.</p>'));
+  d.forEach((s,i)=>{const it=el('<div class="item"></div>'),g=el('<div class="grid"></div>');
+    g.appendChild(field('ID','text',s.id,v=>{s.id=v.trim().replace(/\s+/g,'-');mark('announcements')}));g.appendChild(field('Enabled','bool',s.enabled!==false,v=>{s.enabled=v;mark('announcements')}));
+    g.appendChild(field('Programs (comma separated)','text',(s.programs||[]).join(','),v=>{s.programs=v.split(',').map(x=>x.trim()).filter(Boolean);mark('announcements')}));it.appendChild(g);
+    it.appendChild(field('Text to be read on air','area',s.text,v=>{s.text=v;mark('announcements')}));it.appendChild(field('…or audio URL (optional)','text',s.audio,v=>{s.audio=v;mark('announcements')}));
+    const x=el('<button class="x">Remove</button>');x.onclick=()=>{d.splice(i,1);mark('announcements');render()};it.appendChild(x);c.appendChild(it)});
+  const a=el('<button class="g">+ Add announcement</button>');a.onclick=()=>{d.push({id:'notice-'+(d.length+1),enabled:true,text:'',programs:[],audio:''});mark('announcements');render()};c.appendChild(a);p.appendChild(c)}
+function rSettings(p){const d=files.settings.data,c=el('<div class="card"></div>'),g=el('<div class="grid"></div>');const S=(l,k,t='text')=>g.appendChild(field(l,t,d[k],v=>{d[k]=v;mark('settings')}));
+  S('Station name','station_name');S('Tagline','tagline');S('Timezone (IANA)','timezone');S('News at minute of each hour','news_minute','number');S('Headlines per bulletin','news_headlines','number');S('News voice','news_voice');S('Announcer voice','announcer_voice');c.appendChild(g);
+  c.appendChild(field('News feeds (RSS URLs, one per line)','area',(d.news_feeds||[]).join('\n'),v=>{d.news_feeds=v.split('\n').map(x=>x.trim()).filter(Boolean);mark('settings')}));
+  c.appendChild(field('Music sources (owner/repo@release-tag, one per line)','area',(d.library_sources||[]).join('\n'),v=>{d.library_sources=v.split('\n').map(x=>x.trim()).filter(Boolean);mark('settings')}));
+  c.appendChild(el('<p class="dim">Add songs by uploading MP3s to the release. They join the rotation on the next build (hourly).</p>'));p.appendChild(c)}
+async function save(){try{let n=0;for(const k of FILES){const f=files[k];if(!f.dirty)continue;const text=JSON.stringify(f.data,null,2)+'\n';
+    const r=await api('/contents/radio/data/'+k+'.json',{method:'PUT',body:JSON.stringify({message:'Radio manager: update '+k,content:b64e(text),sha:f.sha,branch:cfg.branch})});
+    if(!r.ok)throw new Error(k+': '+r.status+' '+(await r.text()).slice(0,120));f.sha=(await r.json()).content.sha;f.dirty=false;n++}
+  say(n?'Saved '+n+' file(s). The site rebuilds in about a minute.':'Nothing changed.')}catch(e){say('Save failed: '+e.message,1)}}
+async function build(){const r=await api('/actions/workflows/radio.yml/dispatches',{method:'POST',body:JSON.stringify({ref:cfg.branch})});say(r.ok?'Rebuild started.':'Could not start rebuild ('+r.status+')',!r.ok)}
+$('connect').onclick=connect;$('save').onclick=save;$('build').onclick=build;$('logout').onclick=()=>{localStorage.removeItem('radioAdmin');location.reload()};
+try{const s=JSON.parse(localStorage.getItem('radioAdmin')||'null');if(s){$('repo').value=s.repo;$('branch').value=s.branch;$('token').value=s.token}}catch(e){}
+if(!$('repo').value&&location.hostname.endsWith('.github.io')){$('repo').value=location.hostname.split('.')[0]+'/'+(location.pathname.split('/')[1]||'')}
+window.addEventListener('beforeunload',e=>{if(Object.values(files).some(f=>f.dirty)){e.preventDefault();e.returnValue=''}});
+</script></body></html>

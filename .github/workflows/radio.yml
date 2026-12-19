@@ -1,0 +1,55 @@
+name: Radio build & deploy
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["radio/**", ".github/workflows/radio.yml"]
+  schedule:
+    - cron: "40 * * * *"   # hourly, 20 min before the top of the hour so fresh news is ready
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: radio-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg + Python deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install edge-tts feedparser
+      - name: Restore duration cache
+        uses: actions/cache@v4
+        with:
+          path: radio/.cache
+          key: radio-cache-${{ github.run_id }}
+          restore-keys: radio-cache-
+      - name: Build station (library, announcements, news)
+        run: python radio/scripts/build.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
