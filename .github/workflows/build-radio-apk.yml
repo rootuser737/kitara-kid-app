@@ -13,7 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      RADIO_KEYSTORE_PATH: ${{ runner.temp }}/ideawood-radio.jks
+      RADIO_KEYSTORE_PATH: ${{ github.workspace }}/../ideawood-radio.jks
       RADIO_KEYSTORE_PASSWORD: ${{ secrets.RADIO_KEYSTORE_PASSWORD }}
       RADIO_KEY_ALIAS: ${{ secrets.RADIO_KEY_ALIAS }}
       RADIO_KEY_PASSWORD: ${{ secrets.RADIO_KEY_PASSWORD }}
