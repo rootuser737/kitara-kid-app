@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Get the Ideawood Radio app</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml"><meta name="theme-color" content="#1b120c">
+<style>
+:root{--amber:#ffb02e;--amber2:#c9731c;--cream:#f3e7d3;--dim:#a8957c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.5 system-ui,sans-serif;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),radial-gradient(800px 500px at 50% -10%,#4a2b14,transparent),#150e09}
+main{max-width:520px;margin:0 auto;padding:28px 18px 60px;text-align:center}
+.logo{width:92px;height:92px;border-radius:22px;box-shadow:0 0 40px #ffb02e44}
+h1{margin:14px 0 4px;font-size:1.6rem;letter-spacing:.06em}p.sub{color:var(--dim);margin:0 0 22px}
+.btn{display:block;width:100%;padding:18px;border-radius:14px;border:0;font:800 1.1rem system-ui;letter-spacing:.06em;text-decoration:none;color:#2a1604;cursor:pointer;
+ background:linear-gradient(#ffd185,var(--amber) 60%,var(--amber2));box-shadow:0 5px 0 #7a4410,0 12px 24px #000a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4410}.btn.alt{background:#2d1c10;color:var(--cream);box-shadow:0 4px 0 #150b04;margin-top:12px;font-size:.95rem;padding:14px}
+.meta{color:var(--dim);font-size:.82rem;margin-top:10px}
+.card{background:#0f0b07cc;border:1px solid #2e1f10;border-radius:16px;padding:18px;margin-top:20px;text-align:left}
+.card h2{margin:0 0 10px;font-size:.78rem;color:var(--dim);letter-spacing:.16em;text-transform:uppercase}
+ol{margin:0;padding-left:20px}li{margin:8px 0}
+.qr{background:#fff8ec;border-radius:14px;padding:10px;display:inline-block}.qr img{width:200px;height:200px;display:block}
+[hidden]{display:none!important}a{color:var(--amber)}
+</style></head><body><main>
+<img class="logo" src="logo.svg" alt="Ideawood Radio">
+<h1>IDEAWOOD RADIO</h1><p class="sub">Music, news and notices, live 24/7</p>
+
+<section id="android">
+ <a class="btn" id="dl" href="https://github.com/rootuser737/kitara-kid-app/releases/download/radio-app/Ideawood-Radio.apk">⬇ DOWNLOAD FOR ANDROID</a>
+ <div class="meta" id="meta">Free · no account needed</div>
+ <div class="card"><h2>Install in 3 steps</h2><ol>
+  <li>Tap <b>Download</b>, then open the file <b>Ideawood-Radio.apk</b> when it finishes.</li>
+  <li>If Android asks, tap <b>Settings</b> and allow installs from this browser, then go back and tap <b>Install</b>.</li>
+  <li>Open <b>Ideawood Radio</b>. It starts playing by itself and keeps going with the screen off.</li></ol>
+  <p class="meta">You may see a warning that the app is not from the Play Store. That is normal for apps shared directly. Updates install over the old version.</p></div>
+</section>
+
+<section id="ios" hidden>
+ <div class="card"><h2>iPhone / iPad</h2><ol>
+  <li>Open this page in <b>Safari</b> and tap the <b>Share</b> button.</li>
+  <li>Choose <b>Add to Home Screen</b>.</li>
+  <li>Open the radio from your home screen and tap once to start listening.</li></ol></div>
+ <a class="btn alt" href="./">▶ OPEN THE RADIO NOW</a>
+</section>
+
+<section id="desktop" hidden>
+ <div class="card" style="text-align:center"><h2>On a computer?</h2><p style="margin:0 0 12px">Scan with your phone to get the app.</p><div class="qr"><img src="qr.svg" alt="QR code to this page"></div></div>
+</section>
+
+<a class="btn alt" href="./">▶ LISTEN IN YOUR BROWSER</a>
+<button class="btn alt" id="share" hidden>↗ SHARE WITH FRIENDS</button>
+<div class="card" id="qrcard"><h2>Share this page</h2><div style="text-align:center"><div class="qr"><img src="qr.svg" alt="QR code to this page"></div></div></div>
+</main>
+<script>
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+document.getElementById('android').hidden=!and;document.getElementById('ios').hidden=!ios;document.getElementById('desktop').hidden=and||ios;
+document.getElementById('qrcard').hidden=!(and||ios)?true:false;
+if(!and&&!ios)document.getElementById('android').hidden=true;
+if(navigator.share){const b=document.getElementById('share');b.hidden=false;b.onclick=()=>navigator.share({title:'Ideawood Radio',text:'Listen to Ideawood Radio, live 24/7',url:location.href.split('#')[0]}).catch(()=>{})}
+// show size + date of the latest build (best effort)
+fetch('https://api.github.com/repos/rootuser737/kitara-kid-app/releases/tags/radio-app').then(r=>r.json()).then(j=>{const a=(j.assets||[])[0];if(!a)return;
+ document.getElementById('meta').textContent='Free · no account needed · '+(a.size/1024).toFixed(0)+' KB · updated '+new Date(a.updated_at).toLocaleDateString()}).catch(()=>{});
+</script></body></html>

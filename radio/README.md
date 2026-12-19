@@ -4,6 +4,7 @@ The schedule, songs, news and announcements live in this repo. GitHub Actions re
 GitHub Pages serves the player. Every listener's browser works out what is on air from the clock, so everyone hears the
 same thing at the same time with no streaming server.
 
+- Download page for listeners (no GitHub account needed): `https://rootuser737.github.io/kitara-kid-app/download.html`
 - Player: `https://rootuser737.github.io/kitara-kid-app/` (tries to start automatically; tap anywhere if the browser blocks sound)
 - Manager (Render): see below. A token-in-browser manager is also available at `/admin.html` on the Pages site.
 

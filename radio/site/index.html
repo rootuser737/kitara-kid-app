@@ -57,7 +57,7 @@ footer{text-align:center;color:#7d6b55;font-size:.72rem;margin-top:22px;letter-s
 <section class="panel" id="t-sched" hidden><h2>Today's schedule</h2><ul id="sched"></ul></section>
 <section class="panel" id="t-news" hidden><h2>Latest headlines</h2><ul id="news"></ul><div class="dim" id="newsmeta" style="margin-top:10px"></div></section>
 <section class="panel" id="t-notices" hidden><h2>Station notices</h2><ul id="notices"></ul></section>
-<footer>IDEAWOOD CODE · 24/7</footer>
+<footer><a id="getapp" href="download.html" style="color:#d9a35a">GET THE APP</a> · IDEAWOOD CODE · 24/7</footer>
 </main>
 <audio id="a" preload="auto"></audio>
 <script src="engine.js"></script>
@@ -112,6 +112,7 @@ $('play').onclick=()=>{if(want&&blocked){resume();return}want=!want;if(want)resu
 $('vol').oninput=e=>A.volume=+e.target.value;A.volume=.9;
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['live','sched','news','notices'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t)});
 if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',resume);navigator.mediaSession.setActionHandler('pause',()=>$('play').click())}
+if(/\bwv\b|Ideawood/.test(navigator.userAgent)||window.matchMedia('(display-mode: standalone)').matches)$('getapp').hidden=true;
 drawScale();
 loadAll().then(()=>{tune();tick();setInterval(tick,1000);setInterval(loadAll,10*60*1000)});
 </script></body></html>
