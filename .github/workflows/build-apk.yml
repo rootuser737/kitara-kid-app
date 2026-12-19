@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [ "main" ]
-    paths-ignore: [ "radio/**", ".github/workflows/radio.yml" ]
+    paths-ignore: [ "radio/**", ".github/workflows/radio.yml", "ideawood-radio-app/**", ".github/workflows/build-radio-apk.yml", "manager/**", "render.yaml" ]
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Ideawood Radio</string>
+    <string name="radio_url">https://rootuser737.github.io/kitara-kid-app/</string>
+    <string name="notif_channel">Ideawood Radio playback</string>
+    <string name="notif_title">Ideawood Radio</string>
+    <string name="notif_text">Playing live</string>
+    <string name="notif_stop">Stop</string>
+</resources>
