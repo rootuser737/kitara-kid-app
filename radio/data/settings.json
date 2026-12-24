@@ -1,9 +1,9 @@
 {
   "station_name": "Ideawood Radio",
-  "tagline": "Music, news & notices \u2014 24/7",
+  "tagline": "Music, news & notices — 24/7",
   "timezone": "Africa/Kampala",
   "news_minute": 0,
-  "news_headlines": 6,
+  "news_headlines": 10,
   "news_max_age_hours": 3,
   "news_voice": "en-GB-RyanNeural",
   "announcer_voice": "en-GB-SoniaNeural",
