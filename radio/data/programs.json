@@ -1,7 +1,47 @@
 [
-  {"id":"morning-drive","name":"Kitara Morning Drive","type":"music","description":"Wake up with the hits.","announce_every":5,"news":true,"filter":""},
-  {"id":"midday-mix","name":"Midday Mix","type":"music","description":"Non-stop Kitara Kid through the day.","announce_every":6,"news":true,"filter":""},
-  {"id":"community-corner","name":"Community Corner","type":"announcements","description":"Station notices and announcements.","announce_every":0,"news":true,"filter":""},
-  {"id":"evening-vibes","name":"Evening Vibes","type":"music","description":"Wind down with the best of the catalog.","announce_every":5,"news":true,"filter":""},
-  {"id":"night-flow","name":"Night Flow","type":"music","description":"Late-night music, all night long.","announce_every":8,"news":true,"filter":""}
+  {
+    "id": "morning-drive",
+    "name": "Kitara Morning Drive",
+    "type": "music",
+    "description": "Wake up with the hits.",
+    "announce_every": 5,
+    "news": true,
+    "filter": ""
+  },
+  {
+    "id": "midday-mix",
+    "name": "Midday Mix",
+    "type": "music",
+    "description": "Non-stop Kitara Kid through the day.",
+    "announce_every": 5,
+    "news": true,
+    "filter": ""
+  },
+  {
+    "id": "community-corner",
+    "name": "Community Corner",
+    "type": "announcements",
+    "description": "Station notices and announcements.",
+    "announce_every": 5,
+    "news": true,
+    "filter": ""
+  },
+  {
+    "id": "evening-vibes",
+    "name": "Evening Vibes",
+    "type": "music",
+    "description": "Wind down with the best of the catalog.",
+    "announce_every": 5,
+    "news": true,
+    "filter": ""
+  },
+  {
+    "id": "night-flow",
+    "name": "Night Flow",
+    "type": "music",
+    "description": "Late-night music, all night long.",
+    "announce_every": 5,
+    "news": true,
+    "filter": ""
+  }
 ]
