@@ -18,10 +18,10 @@ from flask import Flask, Response, abort, jsonify, request, session
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ADMIN_HTML = ROOT / "radio" / "site" / "admin.html"
-REPO = os.environ.get("GITHUB_REPO", "rootuser737/kitara-kid-app")
-BRANCH = os.environ.get("GITHUB_BRANCH", "main")
-TOKEN = os.environ.get("GITHUB_TOKEN", "")
-PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+REPO = os.environ.get("GITHUB_REPO", "rootuser737/kitara-kid-app").strip()
+BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
+TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
 SONGS_TAG = os.environ.get("SONGS_TAG", "songs")
 KINDS = {"settings": dict, "programs": list, "schedule": dict, "announcements": list}
 
@@ -35,6 +35,15 @@ def gh(method, path, **kw):
     h = {"Accept": "application/vnd.github+json", "Authorization": f"Bearer {TOKEN}", "X-GitHub-Api-Version": "2022-11-28"}
     h.update(kw.pop("headers", {}))
     return requests.request(method, url, headers=h, timeout=60, **kw)
+
+
+@app.errorhandler(Exception)
+def on_error(e):
+    code = getattr(e, "code", 500)
+    if isinstance(code, int) and code < 500:
+        return jsonify(error=getattr(e, "description", str(e))), code
+    app.logger.exception("request failed")
+    return jsonify(error=f"{type(e).__name__}: {e}"), 500
 
 
 def auth(f):
@@ -66,7 +75,7 @@ def health():
 @app.post("/login")
 def login():
     time.sleep(0.4)  # slow down guessing
-    pw = (request.get_json(silent=True) or {}).get("password", "")
+    pw = (request.get_json(silent=True) or {}).get("password", "").strip()
     if PASSWORD and hmac.compare_digest(pw.encode(), PASSWORD.encode()):
         session["ok"] = True
         session.permanent = True
@@ -78,8 +87,11 @@ def login():
 @auth
 def get_data(name):
     if name not in KINDS: abort(404)
+    if not TOKEN: return jsonify(error="GITHUB_TOKEN is not set on Render (Environment tab)"), 500
     r = gh("GET", f"/contents/radio/data/{name}.json", params={"ref": BRANCH})
-    if r.status_code != 200: return Response(r.text, r.status_code)
+    if r.status_code in (401, 403): return jsonify(error="GitHub rejected the token (expired or missing permissions): " + r.text[:150]), 502
+    if r.status_code == 404: return jsonify(error=f"GitHub cannot find {REPO} / radio/data/{name}.json on branch {BRANCH}. Check GITHUB_REPO and that the token has access to this repo."), 502
+    if r.status_code != 200: return jsonify(error=r.text[:200]), 502
     return Response(base64.b64decode(r.json()["content"]), mimetype="application/json")
 
 
